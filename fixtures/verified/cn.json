@@ -1,0 +1,239 @@
+{
+  "countryCode": "cn",
+  "name": "中国 - 会计科目模板（广告/SaaS/AI 精简版）",
+  "tree": {
+    "资产": {
+      "流动资产": {
+        "库存现金": {
+          "accountType": "Cash"
+        },
+        "银行账户": {
+          "银行存款": {
+            "银行存款 — 基本户": {
+              "accountType": "Bank"
+            },
+            "银行存款 — 一般户": {
+              "accountType": "Bank"
+            },
+            "accountType": "Bank",
+            "isGroup": true
+          },
+          "accountType": "Bank",
+          "isGroup": true
+        },
+        "其他货币资金": {},
+        "应收账款": {
+          "accountType": "Receivable"
+        },
+        "坏账准备": {},
+        "预付账款": {},
+        "其他应收款": {},
+        "税务资产": {
+          "递延所得税资产": {},
+          "isGroup": true
+        }
+      },
+      "非流动资产": {
+        "固定资产": {
+          "accountType": "Fixed Asset"
+        },
+        "累计折旧": {
+          "accountType": "Accumulated Depreciation"
+        },
+        "在建工程": {
+          "accountType": "Fixed Asset"
+        },
+        "无形资产": {
+          "无形资产 — 软件著作权": {
+            "accountType": "Fixed Asset"
+          },
+          "无形资产 — 专利技术": {
+            "accountType": "Fixed Asset"
+          },
+          "无形资产 — AI 模型 / 算法": {
+            "accountType": "Fixed Asset"
+          },
+          "累计摊销": {
+            "accountType": "Accumulated Depreciation"
+          },
+          "accountType": "Fixed Asset",
+          "isGroup": true
+        },
+        "长期待摊费用": {
+          "长期待摊费用 — 预付云服务器费": {},
+          "长期待摊费用 — 预付软件服务费": {},
+          "isGroup": true
+        }
+      },
+      "rootType": "Asset"
+    },
+    "负债": {
+      "流动负债": {
+        "短期借款": {},
+        "应付账款": {
+          "accountType": "Payable"
+        },
+        "预收账款（合同负债）": {},
+        "应付职工薪酬": {
+          "应付职工薪酬 — 工资": {},
+          "应付职工薪酬 — 社保": {},
+          "应付职工薪酬 — 公积金": {},
+          "应付职工薪酬 — 工会经费": {},
+          "应付职工薪酬 — 职工教育经费": {},
+          "isGroup": true
+        },
+        "应交税费": {
+          "应交增值税": {
+            "accountType": "Tax"
+          },
+          "应交增值税 — 进项税额": {
+            "accountType": "Tax"
+          },
+          "应交增值税 — 销项税额": {
+            "accountType": "Tax"
+          },
+          "应交增值税 — 进项税额转出": {
+            "accountType": "Tax"
+          },
+          "应交增值税 — 已交税金": {
+            "accountType": "Tax"
+          },
+          "应交增值税 — 转出未交增值税": {
+            "accountType": "Tax"
+          },
+          "未交增值税": {
+            "accountType": "Tax"
+          },
+          "应交企业所得税": {
+            "accountType": "Tax"
+          },
+          "应交个人所得税": {
+            "accountType": "Tax"
+          },
+          "应交城市维护建设税": {
+            "accountType": "Tax"
+          },
+          "应交教育费附加": {
+            "accountType": "Tax"
+          },
+          "应交地方教育附加": {
+            "accountType": "Tax"
+          },
+          "应交印花税": {
+            "accountType": "Tax"
+          },
+          "应交文化事业建设费": {
+            "accountType": "Tax"
+          },
+          "accountType": "Tax",
+          "isGroup": true
+        },
+        "应付利息": {},
+        "其他应付款": {},
+        "递延收益": {},
+        "递延所得税负债": {}
+      },
+      "rootType": "Liability"
+    },
+    "所有者权益": {
+      "实收资本（或股本）": {
+        "accountType": "Equity"
+      },
+      "资本公积": {
+        "accountType": "Equity"
+      },
+      "其他综合收益": {
+        "accountType": "Equity"
+      },
+      "盈余公积": {
+        "accountType": "Equity"
+      },
+      "本年利润": {
+        "accountType": "Equity"
+      },
+      "利润分配": {
+        "利润分配 — 未分配利润": {
+          "accountType": "Equity"
+        },
+        "accountType": "Equity",
+        "isGroup": true
+      },
+      "库存股": {
+        "accountType": "Equity"
+      },
+      "rootType": "Equity"
+    },
+    "收入": {
+      "主营业务收入": {
+        "主营业务收入 — SaaS 订阅费": {},
+        "主营业务收入 — AI 技术服务 / 模型调用": {},
+        "主营业务收入 — 广告发布 / 代理服务费": {},
+        "主营业务收入 — 定制开发 / 实施费": {},
+        "isGroup": true
+      },
+      "其他业务收入": {},
+      "投资收益": {},
+      "营业外收入": {},
+      "间接收入": {
+        "isGroup": true
+      },
+      "rootType": "Income"
+    },
+    "费用": {
+      "成本与研发": {
+        "主营业务成本": {
+          "主营业务成本 — 云服务器 / IDC 成本": {},
+          "主营业务成本 — CDN / 带宽成本": {},
+          "主营业务成本 — 外包技术成本": {},
+          "主营业务成本 — 广告媒体采购成本": {},
+          "isGroup": true
+        },
+        "劳务成本": {
+          "劳务成本 — 外包开发成本": {},
+          "劳务成本 — 项目交付成本": {},
+          "isGroup": true
+        },
+        "研发支出": {
+          "研发支出 — 费用化支出": {},
+          "研发支出 — 资本化支出": {},
+          "isGroup": true
+        },
+        "isGroup": true
+      },
+      "期间费用": {
+        "税金及附加": {},
+        "销售费用": {
+          "销售费用 — 职工薪酬": {},
+          "销售费用 — 广告宣传费": {},
+          "销售费用 — 渠道推广费": {},
+          "销售费用 — 业务招待费": {},
+          "isGroup": true
+        },
+        "管理费用": {
+          "管理费用 — 职工薪酬": {},
+          "管理费用 — 办公费 / 房租 / 水电": {},
+          "管理费用 — 折旧与摊销": {
+            "accountType": "Depreciation"
+          },
+          "isGroup": true
+        },
+        "研发费用": {},
+        "财务费用": {
+          "财务费用 — 利息支出": {},
+          "财务费用 — 手续费": {},
+          "isGroup": true
+        },
+        "信用减值损失": {},
+        "营业外支出": {},
+        "所得税费用": {},
+        "以前年度损益调整": {},
+        "核销": {},
+        "四舍五入": {
+          "accountType": "Round Off"
+        },
+        "isGroup": true
+      },
+      "rootType": "Expense"
+    }
+  }
+}

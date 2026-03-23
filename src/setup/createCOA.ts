@@ -7,6 +7,7 @@ import {
 } from 'models/baseModels/Account/types';
 import { getCOAList } from 'models/baseModels/SetupWizard/SetupWizard';
 import { getStandardCOA } from './standardCOA';
+import cnCoa from '../../fixtures/verified/cn.json';
 
 const accountFields = ['accountType', 'accountNumber', 'rootType', 'isGroup'];
 
@@ -90,6 +91,10 @@ async function getCOA(chartOfAccounts: string): Promise<COATree> {
   const conCode = coa?.countryCode;
   if (!conCode) {
     return getStandardCOA();
+  }
+
+  if (conCode === 'cn') {
+    return (cnCoa as unknown as { tree: COATree }).tree;
   }
 
   try {

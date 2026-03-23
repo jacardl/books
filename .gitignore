@@ -28,3 +28,9 @@ yarn-error.log*
 #Electron-builder output
 /dist_electron
 log_creds.txt
+
+# Local workspace artifacts
+/.tools
+/backups
+/debug.log
+/demo.db

@@ -13,6 +13,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = dirname; // redundant, but is meant to keep with the previous line
 const buildDirPath = path.join(root, 'dist_electron', 'build');
 const packageDirPath = path.join(root, 'dist_electron', 'bundled');
+const resolvedPackageDirPath = process.env.ELECTRON_BUILDER_OUTPUT || packageDirPath;
 
 const frappeBooksConfig = {
   productName: 'Frappe Books',
@@ -27,7 +28,7 @@ const frappeBooksConfig = {
   files: '**',
   extends: null,
   directories: {
-    output: packageDirPath,
+    output: resolvedPackageDirPath,
     app: buildDirPath,
   },
   mac: {
@@ -48,7 +49,9 @@ const frappeBooksConfig = {
   win: {
     publisherName: 'Frappe Technologies Pvt. Ltd.',
     artifactName: '${productName}-v${version}-windows-${arch}.${ext}',
-    signDlls: true,
+    signDlls: false,
+    signAndEditExecutable: false,
+    verifyUpdateCodeSignature: false,
     icon: 'build/icon.ico',
     publish: ['github'],
     target: [
@@ -63,12 +66,16 @@ const frappeBooksConfig = {
     ],
   },
   nsis: {
+    artifactName: '${productName}-v${version}-setup-${arch}.${ext}',
     oneClick: false,
     perMachine: false,
     allowToChangeInstallationDirectory: true,
     installerIcon: 'build/installericon.ico',
     uninstallerIcon: 'build/uninstallericon.ico',
     publish: ['github'],
+  },
+  portable: {
+    artifactName: '${productName}-v${version}-portable-${arch}.${ext}',
   },
   linux: {
     icon: 'build/icons',

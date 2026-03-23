@@ -21,13 +21,14 @@ function getCurrencyList(): { countryCode: string; name: string }[] {
 
 export function getCOAList() {
   return [
-    { name: t`Standard Chart of Accounts`, countryCode: '' },
+    { name: t`标准会计科目`, countryCode: '' },
 
     { countryCode: 'ae', name: 'U.A.E - Chart of Accounts' },
     {
       countryCode: 'ca',
       name: 'Canada - Plan comptable pour les provinces francophones',
     },
+    { countryCode: 'cn', name: '中国 - 会计科目（广告/SaaS/AI）' },
     { countryCode: 'gt', name: 'Guatemala - Cuentas' },
     { countryCode: 'hu', name: 'Hungary - Chart of Accounts' },
     { countryCode: 'id', name: 'Indonesia - Chart of Accounts' },
@@ -161,6 +162,22 @@ export class SetupWizard extends Doc {
   static lists: ListsMap = {
     country: () => Object.keys(getCountryInfo()),
     currency: () => getCurrencyList().map(({ name }) => name),
-    chartOfAccounts: () => getCOAList().map(({ name }) => name),
+    chartOfAccounts: (doc?: Doc) => {
+      const coaList = getCOAList();
+      const country = doc?.get('country') as string | undefined;
+      if (!country) {
+        return coaList.map(({ name }) => name);
+      }
+
+      const countryInfo = getCountryInfo();
+      const code = countryInfo[country]?.code;
+      if (code === 'cn') {
+        return coaList
+          .filter(({ countryCode }) => countryCode === 'cn')
+          .map(({ name }) => name);
+      }
+
+      return coaList.map(({ name }) => name);
+    },
   };
 }

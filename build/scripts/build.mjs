@@ -8,7 +8,6 @@ import * as vite from 'vite';
 import { getMainProcessCommonConfig } from './helpers.mjs';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
-import frappeBooksConfig from '../../electron-builder-config.mjs';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(dirname, '..', '..');
@@ -41,11 +40,47 @@ if (!argv.nopackage) {
   await packageApp();
 }
 
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function removeWithRetriesSync(targetPath) {
+  if (!fs.existsSync(targetPath)) {
+    return { removed: true };
+  }
+
+  let lastError = null;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try {
+      fs.removeSync(targetPath);
+      return { removed: true };
+    } catch (err) {
+      lastError = err;
+      const code = err?.code;
+      if (code !== 'EBUSY' && code !== 'EPERM') {
+        throw err;
+      }
+      sleepSync(250 * (attempt + 1));
+    }
+  }
+
+  return { removed: false, error: lastError };
+}
+
 function updatePaths() {
-  fs.removeSync(buildDirPath);
+  const buildRemove = removeWithRetriesSync(buildDirPath);
+  if (!buildRemove.removed) {
+    throw buildRemove.error;
+  }
   fs.ensureDirSync(buildDirPath);
-  fs.removeSync(packageDirPath);
-  fs.ensureDirSync(packageDirPath);
+
+  const packageRemove = removeWithRetriesSync(packageDirPath);
+  const resolvedOutputDirPath = packageRemove.removed
+    ? packageDirPath
+    : `${packageDirPath}-${Date.now()}`;
+  process.env.ELECTRON_BUILDER_OUTPUT = resolvedOutputDirPath;
+  fs.ensureDirSync(resolvedOutputDirPath);
+
   fs.ensureDirSync(path.join(buildDirPath, 'node_modules'));
 }
 
@@ -144,6 +179,9 @@ function copyPackageJson() {
 async function packageApp() {
   const { configureBuildCommand } = await await import(
     'electron-builder/out/builder.js'
+  );
+  const { default: frappeBooksConfig } = await import(
+    '../../electron-builder-config.mjs'
   );
 
   const builderArgs = rawArgs

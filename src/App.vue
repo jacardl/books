@@ -32,6 +32,7 @@
     />
     <SetupWizard
       v-if="activeScreen === 'SetupWizard'"
+      ref="setupWizard"
       @setup-complete="setupComplete"
       @setup-canceled="showDbSelector"
     />
@@ -202,11 +203,17 @@ export default defineComponent({
       }
     },
     async setupComplete(setupWizardOptions: SetupWizardOptions): Promise<void> {
-      const companyName = setupWizardOptions.companyName;
-      const filePath = await ipc.getDbDefaultPath(companyName);
-      await setupInstance(filePath, setupWizardOptions, fyo);
-      fyo.config.set('lastSelectedFilePath', filePath);
-      await this.setDesk(filePath);
+      try {
+        const companyName = setupWizardOptions.companyName;
+        const filePath = await ipc.getDbDefaultPath(companyName);
+        await setupInstance(filePath, setupWizardOptions, fyo);
+        fyo.config.set('lastSelectedFilePath', filePath);
+        await this.setDesk(filePath);
+      } catch (error) {
+        (this.$refs.setupWizard as any).loading = false;
+        await handleErrorWithDialog(error, undefined, true, true);
+        await this.showDbSelector();
+      }
     },
     async showSetupWizardOrDesk(filePath: string): Promise<void> {
       const { countryCode, error, actionSymbol } = await connectToDatabase(

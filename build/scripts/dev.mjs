@@ -1,6 +1,7 @@
 import chokidar from 'chokidar';
 import esbuild from 'esbuild';
 import { $ } from 'execa';
+import net from 'net';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getMainProcessCommonConfig } from './helpers.mjs';
@@ -8,7 +9,12 @@ import { getMainProcessCommonConfig } from './helpers.mjs';
 process.env['ELECTRON_DISABLE_SECURITY_WARNINGS'] = 'true';
 process.env['NODE_ENV'] = 'development';
 process.env['VITE_HOST'] = '127.0.0.1';
-process.env['VITE_PORT'] = 6969;
+const requestedVitePort = Number(process.env['VITE_PORT'] ?? 6969);
+const resolvedVitePort = await findAvailablePort({
+  host: process.env['VITE_HOST'],
+  startPort: Number.isFinite(requestedVitePort) ? requestedVitePort : 6969,
+});
+process.env['VITE_PORT'] = String(resolvedVitePort);
 
 /**
  * This script does several things:
@@ -123,7 +129,7 @@ async function handleResult(result) {
 }
 
 function runElectron() {
-  const electronProcess = $$`npx electron --inspect=5858 ${path.join(
+  const electronProcess = $$`npx electron --inspect=0 ${path.join(
     root,
     'dist_electron',
     'dev',
@@ -139,4 +145,43 @@ function runElectron() {
   });
 
   return electronProcess;
+}
+
+/**
+ * @param {{ host: string; startPort: number; maxAttempts?: number }} opts
+ */
+async function findAvailablePort(opts) {
+  const maxAttempts = opts.maxAttempts ?? 50;
+
+  for (let offset = 0; offset < maxAttempts; offset++) {
+    const port = opts.startPort + offset;
+    const available = await isPortAvailable(opts.host, port);
+    if (available) {
+      return port;
+    }
+  }
+
+  throw new Error(
+    `No available port found starting at ${opts.startPort} after ${maxAttempts} attempts`
+  );
+}
+
+/**
+ * @param {string} host
+ * @param {number} port
+ */
+function isPortAvailable(host, port) {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+
+    server.once('error', () => {
+      resolve(false);
+    });
+
+    server.once('listening', () => {
+      server.close(() => resolve(true));
+    });
+
+    server.listen(port, host);
+  });
 }

@@ -2,15 +2,17 @@ import { DateTime } from 'luxon';
 
 // prettier-ignore
 export const partyPurchaseItemMap: Record<string, string[]> = {
-  'Janky Office Spaces': ['Office Rent', 'Office Cleaning'],
-  "Josféña's 611s": ['611 Jeans - PCH', '611 Jeans - SHR'],
-  'Lankness Feet Fomenters': ['Bominga Shoes', 'Jade Slippers'],
-  'The Overclothes Company': ['Jacket - RAW', 'Cryo Gloves', 'Cool Cloth'],
-  'Adani Electricity Mumbai Limited': ['Electricity'],
-  'Only Fulls': ['Full Sleeve - BLK', 'Full Sleeve - COL'],
-  'Just Epaulettes': ['Epaulettes - 4POR'],
-  'Le Socials': ['Social Ads'],
-  'Maxwell': ['Marketing - Video'],
+  '阿里云计算有限公司': [
+    'SaaS 订阅服务',
+    'AI 技术服务 / 模型调用',
+    '云服务器资源包',
+    'CDN / 带宽服务',
+  ],
+  '外包开发团队（上海）': ['定制开发 / 实施服务'],
+  '字节跳动广告平台': ['广告发布 / 代理服务', '广告投放服务'],
+  '北京写字楼物业管理有限公司': ['办公室租赁', '办公室保洁'],
+  '国家电网（北京）': ['电费'],
+  '小米科技有限公司': ['电脑 / 办公设备'],
 };
 
 export const purchaseItemPartyMap: Record<string, string> = Object.keys(

@@ -1,4 +1,4 @@
-import { Fyo, t } from 'fyo';
+import { Fyo } from 'fyo';
 import { Doc } from 'fyo/model/doc';
 import { range, sample } from 'lodash';
 import { DateTime } from 'luxon';
@@ -16,11 +16,210 @@ import {
   getRandomDates,
   purchaseItemPartyMap,
 } from './helpers';
-import items from './items.json';
 import logo from './logo';
-import parties from './parties.json';
 
 type Notifier = (stage: string, percent: number) => void;
+
+const items = [
+  {
+    name: 'SaaS 订阅服务',
+    description: '按月订阅',
+    unit: '月',
+    itemType: 'Service',
+    incomeAccount: '主营业务收入 — SaaS 订阅费',
+    expenseAccount: '主营业务成本 — 云服务器 / IDC 成本',
+    tax: '增值税 - 销项 - 信息技术服务 6%',
+    rate: 1999,
+    hsnCode: null,
+    for: 'Both',
+  },
+  {
+    name: 'AI 技术服务 / 模型调用',
+    description: '按量计费',
+    unit: '次',
+    itemType: 'Service',
+    incomeAccount: '主营业务收入 — AI 技术服务 / 模型调用',
+    expenseAccount: '主营业务成本 — 云服务器 / IDC 成本',
+    tax: '增值税 - 销项 - 信息技术服务 6%',
+    rate: 0.5,
+    hsnCode: null,
+    for: 'Both',
+  },
+  {
+    name: '广告发布 / 代理服务',
+    description: '广告投放与代理服务',
+    unit: '次',
+    itemType: 'Service',
+    incomeAccount: '主营业务收入 — 广告发布 / 代理服务费',
+    expenseAccount: '主营业务成本 — 广告媒体采购成本',
+    tax: '增值税 - 销项 - 广告服务 6%',
+    rate: 15000,
+    hsnCode: null,
+    for: 'Both',
+  },
+  {
+    name: '定制开发 / 实施服务',
+    description: '定制开发与实施交付',
+    unit: '项目',
+    itemType: 'Service',
+    incomeAccount: '主营业务收入 — 定制开发 / 实施费',
+    expenseAccount: '劳务成本 — 项目交付成本',
+    tax: '增值税 - 销项 - 信息技术服务 6%',
+    rate: 120000,
+    hsnCode: null,
+    for: 'Both',
+  },
+  {
+    name: '云服务器资源包',
+    description: '云资源采购',
+    unit: '月',
+    itemType: 'Service',
+    incomeAccount: '主营业务收入 — SaaS 订阅费',
+    expenseAccount: '主营业务成本 — 云服务器 / IDC 成本',
+    tax: '增值税 - 进项 - 信息技术服务 6%',
+    rate: 8000,
+    hsnCode: null,
+    for: 'Purchases',
+  },
+  {
+    name: 'CDN / 带宽服务',
+    description: 'CDN 与带宽费用',
+    unit: '月',
+    itemType: 'Service',
+    incomeAccount: '主营业务收入 — SaaS 订阅费',
+    expenseAccount: '主营业务成本 — CDN / 带宽成本',
+    tax: '增值税 - 进项 - 信息技术服务 6%',
+    rate: 3000,
+    hsnCode: null,
+    for: 'Purchases',
+  },
+  {
+    name: '电脑 / 办公设备',
+    description: '办公设备采购',
+    unit: '台',
+    itemType: 'Product',
+    incomeAccount: '其他业务收入',
+    expenseAccount: '管理费用 — 办公费 / 房租 / 水电',
+    tax: '增值税 - 进项 - 货物 13%',
+    rate: 6500,
+    hsnCode: null,
+    for: 'Purchases',
+  },
+  {
+    name: '办公室租赁',
+    description: '办公室房租',
+    unit: '月',
+    itemType: 'Service',
+    incomeAccount: '其他业务收入',
+    expenseAccount: '管理费用 — 办公费 / 房租 / 水电',
+    tax: '增值税 - 进项 - 不动产租赁 9%',
+    rate: 48000,
+    hsnCode: null,
+    for: 'Purchases',
+  },
+  {
+    name: '办公室保洁',
+    description: '日常保洁服务',
+    unit: '月',
+    itemType: 'Service',
+    incomeAccount: '其他业务收入',
+    expenseAccount: '管理费用 — 办公费 / 房租 / 水电',
+    tax: '增值税 - 进项 - 信息技术服务 6%',
+    rate: 3500,
+    hsnCode: null,
+    for: 'Purchases',
+  },
+  {
+    name: '电费',
+    description: '办公用电',
+    unit: '月',
+    itemType: 'Service',
+    incomeAccount: '其他业务收入',
+    expenseAccount: '管理费用 — 办公费 / 房租 / 水电',
+    tax: '增值税 - 进项 - 货物 13%',
+    rate: 2600,
+    hsnCode: null,
+    for: 'Purchases',
+  },
+  {
+    name: '广告投放服务',
+    description: '广告媒体采购',
+    unit: '次',
+    itemType: 'Service',
+    incomeAccount: '主营业务收入 — 广告发布 / 代理服务费',
+    expenseAccount: '主营业务成本 — 广告媒体采购成本',
+    tax: '增值税 - 进项 - 信息技术服务 6%',
+    rate: 100,
+    hsnCode: null,
+    for: 'Purchases',
+  },
+];
+
+const parties = [
+  {
+    name: '上海云智科技有限公司',
+    role: 'Customer',
+    email: 'finance@yunzhi.example.com',
+    phone: '021-88886666',
+    currency: 'CNY',
+  },
+  {
+    name: '北京星河传媒有限公司',
+    role: 'Customer',
+    email: 'finance@xinghe.example.com',
+    phone: '010-66668888',
+    currency: 'CNY',
+  },
+  {
+    name: '深圳智算网络有限公司',
+    role: 'Customer',
+    email: 'finance@zhisuan.example.com',
+    phone: '0755-88990011',
+    currency: 'CNY',
+  },
+  {
+    name: '阿里云计算有限公司',
+    role: 'Supplier',
+    email: 'invoice@aliyun.example.com',
+    phone: '400-800-1234',
+    currency: 'CNY',
+  },
+  {
+    name: '外包开发团队（上海）',
+    role: 'Supplier',
+    email: 'billing@outsourcing.example.com',
+    phone: '021-66778899',
+    currency: 'CNY',
+  },
+  {
+    name: '字节跳动广告平台',
+    role: 'Supplier',
+    email: 'billing@bytedance-ads.example.com',
+    phone: '010-12345678',
+    currency: 'CNY',
+  },
+  {
+    name: '北京写字楼物业管理有限公司',
+    role: 'Supplier',
+    email: 'billing@property.example.com',
+    phone: '010-88996655',
+    currency: 'CNY',
+  },
+  {
+    name: '国家电网（北京）',
+    role: 'Supplier',
+    email: 'billing@sgcc.example.com',
+    phone: '95598',
+    currency: 'CNY',
+  },
+  {
+    name: '小米科技有限公司',
+    role: 'Supplier',
+    email: 'invoice@xiaomi.example.com',
+    phone: '400-100-5678',
+    currency: 'CNY',
+  },
+];
 
 export async function setupDummyInstance(
   dbPath: string,
@@ -33,15 +232,15 @@ export async function setupDummyInstance(
   notifier?.(fyo.t`Setting Up Instance`, -1);
   const options = {
     logo: null,
-    companyName: "Flo's Clothes",
-    country: 'India',
-    fullname: 'Lin Florentine',
-    email: 'lin@flosclothes.com',
-    bankName: 'Supreme Bank',
-    currency: 'INR',
-    fiscalYearStart: getFiscalYear('04-01', true)!.toISOString(),
-    fiscalYearEnd: getFiscalYear('04-01', false)!.toISOString(),
-    chartOfAccounts: 'India - Chart of Accounts',
+    companyName: '星河数智科技有限公司',
+    country: 'China',
+    fullname: '王小明',
+    email: 'finance@xinghe.example.com',
+    bankName: '招商银行基本户',
+    currency: 'CNY',
+    fiscalYearStart: getFiscalYear('01-01', true)!.toISOString(),
+    fiscalYearEnd: getFiscalYear('01-01', false)!.toISOString(),
+    chartOfAccounts: '中国 - 会计科目（广告/SaaS/AI）',
   };
   await setupInstance(dbPath, options, fyo);
   fyo.store.skipTelemetryLogging = true;
@@ -66,27 +265,23 @@ async function setOtherSettings(fyo: Fyo) {
   const doc = await fyo.doc.getDoc(ModelNameEnum.PrintSettings);
   const address = fyo.doc.getNewDoc(ModelNameEnum.Address);
   await address.setAndSync({
-    addressLine1: '1st Column, Fitzgerald Bridge',
-    city: 'Pune',
-    state: 'Maharashtra',
-    pos: 'Maharashtra',
-    postalCode: '411001',
-    country: 'India',
+    addressLine1: '北京市朝阳区望京街道 88 号 A 座 1208',
+    city: '北京市',
+    state: '北京市',
+    postalCode: '100102',
+    country: 'China',
   });
 
   await doc.setAndSync({
-    color: '#F687B3',
+    color: '#E53E3E',
     template: 'Business',
     displayLogo: true,
-    phone: '+91 8983-000418',
+    phone: '010-66668888',
     logo,
     address: address.name,
   });
 
-  const acc = await fyo.doc.getDoc(ModelNameEnum.AccountingSettings);
-  await acc.setAndSync({
-    gstin: '27LIN180000A1Z5',
-  });
+  await fyo.doc.getDoc(ModelNameEnum.AccountingSettings);
 }
 
 /**
@@ -139,13 +334,13 @@ async function getJournalEntries(fyo: Fyo, salesInvoices: SalesInvoice[]) {
     false
   );
   await doc.append('accounts', {
-    account: 'Supreme Bank',
+    account: '招商银行基本户',
     debit: amount,
     credit: fyo.pesa(0),
   });
 
   await doc.append('accounts', {
-    account: 'Secured Loans',
+    account: '短期借款',
     credit: amount,
     debit: fyo.pesa(0),
   });
@@ -161,13 +356,13 @@ async function getJournalEntries(fyo: Fyo, salesInvoices: SalesInvoice[]) {
     false
   );
   await doc.append('accounts', {
-    account: 'Cash',
+    account: '库存现金',
     debit: amount.percent(30),
     credit: fyo.pesa(0),
   });
 
   await doc.append('accounts', {
-    account: 'Supreme Bank',
+    account: '招商银行基本户',
     credit: amount.percent(30),
     debit: fyo.pesa(0),
   });
@@ -192,11 +387,11 @@ async function getPayments(fyo: Fyo, invoices: Invoice[]) {
       .plus({ hours: 1 })
       .toJSDate();
     if (doc.paymentType === 'Receive') {
-      doc.account = 'Debtors';
-      doc.paymentAccount = 'Cash';
+      doc.account = '应收账款';
+      doc.paymentAccount = '库存现金';
     } else {
-      doc.account = 'Cash';
-      doc.paymentAccount = 'Creditors';
+      doc.account = '库存现金';
+      doc.paymentAccount = '应付账款';
     }
     doc.amount = invoice.outstandingAmount;
 
@@ -271,7 +466,7 @@ async function getSalesInvoices(
 
     await doc.set('party', customer!.name);
     if (!doc.account) {
-      doc.account = 'Debtors';
+      doc.account = '应收账款';
     }
     /**
      * Add `numItems` number of items to the invoice.
@@ -416,7 +611,7 @@ async function getSalesPurchaseInvoices(
 
       await doc.set('party', supplier);
       if (!doc.account) {
-        doc.account = 'Creditors';
+        doc.account = '应付账款';
       }
 
       /**
@@ -442,11 +637,11 @@ async function getNonSalesPurchaseInvoices(
   const purchaseItems = items.filter((i) => i.for !== 'Sales');
   const itemMap = getMapFromList(purchaseItems, 'name');
   const periodic: Record<string, number> = {
-    'Marketing - Video': 2,
-    'Social Ads': 1,
-    Electricity: 1,
-    'Office Cleaning': 1,
-    'Office Rent': 1,
+    '广告投放服务': 1,
+    '电费': 1,
+    '办公室保洁': 1,
+    '办公室租赁': 1,
+    '云服务器资源包': 1,
   };
   const invoices: SalesInvoice[] = [];
 
@@ -473,7 +668,7 @@ async function getNonSalesPurchaseInvoices(
       const party = purchaseItemPartyMap[name];
       await doc.set('party', party);
       if (!doc.account) {
-        doc.account = 'Creditors';
+        doc.account = '应付账款';
       }
       await doc.append('items', {});
       const row = doc.items!.at(-1)!;
@@ -481,9 +676,9 @@ async function getNonSalesPurchaseInvoices(
 
       let quantity = 1;
       let rate = item.rate;
-      if (name === 'Social Ads') {
+      if (name === '广告投放服务') {
         quantity = Math.ceil(Math.random() * 200);
-      } else if (name !== 'Office Rent') {
+      } else if (name !== '办公室租赁') {
         rate = rate * (Math.random() * 0.4 + 0.8);
       }
 
@@ -521,10 +716,10 @@ async function generateParties(fyo: Fyo) {
 
 async function syncAndSubmit(docs: Doc[], notifier?: Notifier) {
   const nameMap: Record<string, string> = {
-    [ModelNameEnum.PurchaseInvoice]: t`Invoices`,
-    [ModelNameEnum.SalesInvoice]: t`Invoices`,
-    [ModelNameEnum.Payment]: t`Payments`,
-    [ModelNameEnum.JournalEntry]: t`Journal Entries`,
+    [ModelNameEnum.PurchaseInvoice]: '采购发票',
+    [ModelNameEnum.SalesInvoice]: '销售发票',
+    [ModelNameEnum.Payment]: '收付款',
+    [ModelNameEnum.JournalEntry]: '记账凭证',
   };
 
   const total = docs.length;
